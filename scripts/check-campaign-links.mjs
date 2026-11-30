@@ -20,7 +20,7 @@ function checkStoreLinks(path, attribution) {
   assert.equal(apple.pathname, '/app/id6788483296')
   assert.equal(apple.searchParams.get('pt'), '125910193')
   assert.equal(apple.searchParams.get('ct'), attribution.token)
-  assert.equal(apple.searchParams.get('ppid'), 'a8cbf41a-f2c2-4620-9142-4be86d24d96b')
+  if (!attribution.plain) assert.equal(apple.searchParams.get('ppid'), 'a8cbf41a-f2c2-4620-9142-4be86d24d96b')
 
   assert.equal(play.hostname, 'play.google.com')
   assert.equal(play.pathname, '/store/apps/details')
@@ -143,6 +143,29 @@ assert.doesNotMatch(guide, /<meta name="robots" content="noindex/)
 assert.match(readPage(''), /href="\/solo-muay-thai-workout\/"/)
 assert.match(readFileSync(join(dist, 'sitemap-0.xml'), 'utf8'), /https:\/\/dee\.training\/solo-muay-thai-workout\//)
 
+const timer = readPage('muay-thai-round-timer')
+checkStoreLinks('muay-thai-round-timer', {token: 'site_round_timer', source: 'dee_training', medium: 'organic_web', campaign: 'round_timer', plain: true})
+assert.match(timer, /<title>Muay Thai Round Timer: Free, Bell and Spoken Calls \| Dee<\/title>/)
+assert.match(timer, /<link rel="canonical" href="https:\/\/dee\.training\/muay-thai-round-timer\/"/)
+assert.match(timer, /<meta name="apple-itunes-app" content="app-id=6788483296"/)
+assert.doesNotMatch(timer, /<meta name="robots" content="noindex/)
+assert.equal((timer.match(/<h1\b/g) ?? []).length, 1)
+assert(!timer.includes('\u2014'))
+const timerSchemas = [...timer.matchAll(/type="application\/ld\+json">(.*?)<\/script>/gs)].map(([, json]) => JSON.parse(json))
+assert(timerSchemas.some(item => item['@type'] === 'WebApplication'))
+const faqSchema = timerSchemas.find(item => item['@type'] === 'FAQPage')
+for (const {name} of faqSchema.mainEntity) assert(timer.includes(`<summary>${name}</summary>`), `FAQ not visible: ${name}`)
+assert.match(readPage(''), /href="\/muay-thai-round-timer\/"/)
+assert.match(readPage('solo-muay-thai-workout'), /href="\/muay-thai-round-timer\/"/)
+assert.match(readFileSync(join(dist, 'sitemap-0.xml'), 'utf8'), /https:\/\/dee\.training\/muay-thai-round-timer\//)
+const homeTitle = readPage('')
+assert.match(homeTitle, /<title>Muay Thai Workout App and Round Timer \| Dee<\/title>/)
+assert.match(homeTitle, /<h1 id="hero-title">Muay Thai workouts, called out loud\.<\/h1>/)
+assert.match(homeTitle, /<meta name="google-site-verification"|<meta name="apple-itunes-app" content="app-id=6788483296"/)
+assert.match(readPage('try'), /<meta name="apple-itunes-app" content="app-id=6788483296, app-clip-bundle-id=dev\.nowham\.Dee\.Clip"/)
+assert.equal((readPage('try').match(/name="apple-itunes-app"/g) ?? []).length, 1)
+assert.doesNotMatch(readPage('get/nikita'), /apple-itunes-app/)
+
 const coachLocales = [
   {slug: '', path: 'coaches', lang: 'en-GB', dir: 'ltr'},
   {slug: 'es', path: 'es/coaches', lang: 'es-ES', dir: 'ltr'},
@@ -162,7 +185,7 @@ for (const {path, lang, dir} of coachLocales) {
   assert(!page.includes('\u2014'), `${path}: contains an em dash`)
   for (const {slug, lang: alternate} of coachLocales) {
     const href = slug ? `https://dee.training/${slug}/coaches/` : 'https://dee.training/coaches/'
-    assert(page.includes(`hreflang="${alternate}" href="${href}"`), `${path}: missing hreflang ${alternate}`)
+    assert(page.includes(`hreflang="${alternate === 'en-GB' ? 'en' : alternate}" href="${href}"`), `${path}: missing hreflang ${alternate}`)
     assert(page.includes(`href="${href.replace('https://dee.training', '')}"`), `${path}: missing language switcher link to ${href}`)
   }
   assert.doesNotMatch(page, /<meta name="robots" content="noindex/, `${path}: should be indexable`)

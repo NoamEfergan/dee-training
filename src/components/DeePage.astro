@@ -6,12 +6,15 @@ import { deeAvailability, deeContent, deeLocales, deePath } from '@/content/cont
 import DeeLayout from '@/layouts/DeeLayout.astro'
 import PhonePreview from '@/components/PhonePreview.astro'
 import DownloadLinks from '@/components/DownloadLinks.astro'
+import { siteStoreURLs } from '@/lib/campaign-links.mjs'
 
 interface Props {
   content: DeeContent
 }
 
 const { content } = Astro.props
+const localeToken = (content.routeSlug || 'en').replaceAll('-', '_')
+const homeLinks = siteStoreURLs(`site_home_${localeToken}`, `home_${localeToken}`)
 const iconPath = 'M12 2v20M5 6.2l14 11.6M19 6.2 5 17.8'
 ---
 
@@ -50,14 +53,15 @@ const iconPath = 'M12 2v20M5 6.2l14 11.6M19 6.2 5 17.8'
         <h1 id="hero-title">{content.hero.title}</h1>
         <p class="hero__body">{content.hero.body}</p>
         <div class="hero__actions">
-          <a class="store-badge" href={deeAvailability.appStoreURL} rel="noopener noreferrer">
+          <a class="store-badge" href={homeLinks.appStoreURL} rel="noopener noreferrer">
             <img src="/badges/app-store.svg" alt={content.closing.cta} width="144" height="48" />
           </a>
-          <a class="store-badge" href={deeAvailability.googlePlayURL} rel="noopener noreferrer">
+          <a class="store-badge" href={homeLinks.googlePlayURL} rel="noopener noreferrer">
             <img src="/badges/google-play.svg" alt={content.googlePlayCTA} width="162" height="48" />
           </a>
           <a class="text-link" href="#plan">{content.hero.explore}<span aria-hidden="true">↓</span></a>
           {content.locale === 'en' && <a class="text-link" href="/solo-muay-thai-workout/">Try a 20-minute solo workout<span aria-hidden="true">→</span></a>}
+          {content.locale === 'en' && <a class="text-link" href="/muay-thai-round-timer/">Free round timer<span aria-hidden="true">→</span></a>}
           {content.locale === 'en' && <a class="text-link" href="/practice/">Help us test a solo session<span aria-hidden="true">→</span></a>}
         </div>
       </div>
@@ -154,10 +158,10 @@ const iconPath = 'M12 2v20M5 6.2l14 11.6M19 6.2 5 17.8'
           <p>{content.closing.body}</p>
           {deeAvailability.state === 'available' && (
             <div class="download-actions">
-            <a class="store-badge" href={deeAvailability.appStoreURL} rel="noopener noreferrer">
+            <a class="store-badge" href={homeLinks.appStoreURL} rel="noopener noreferrer">
               <img src="/badges/app-store.svg" alt={content.closing.cta} width="144" height="48" />
             </a>
-            <a class="store-badge" href={deeAvailability.googlePlayURL} rel="noopener noreferrer">
+            <a class="store-badge" href={homeLinks.googlePlayURL} rel="noopener noreferrer">
               <img src="/badges/google-play.svg" alt={content.googlePlayCTA} width="162" height="48" />
             </a>
             </div>
@@ -183,6 +187,7 @@ const iconPath = 'M12 2v20M5 6.2l14 11.6M19 6.2 5 17.8'
         <a href="/terms/">{content.footer.terms}</a>
         <a href="/support/">Support</a>
         {content.locale === 'en' && <a href="/solo-muay-thai-workout/">Solo workout</a>}
+        {content.locale === 'en' && <a href="/muay-thai-round-timer/">Round timer</a>}
         <a href="/press/">Press</a>
       </nav>
     </div>

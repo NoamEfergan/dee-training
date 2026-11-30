@@ -1,5 +1,7 @@
 ---
-import { deeAvailability } from '@/content/content'
+import { siteStoreURLs } from '@/lib/campaign-links.mjs'
+
+const headerLinks = siteStoreURLs('site_header', 'header')
 
 interface Props {
   appStoreURL?: string
@@ -7,8 +9,8 @@ interface Props {
 }
 
 const {
-  appStoreURL = deeAvailability.appStoreURL,
-  googlePlayURL = deeAvailability.googlePlayURL,
+  appStoreURL = headerLinks.appStoreURL,
+  googlePlayURL = headerLinks.googlePlayURL,
 } = Astro.props
 ---
 

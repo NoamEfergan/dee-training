@@ -1,0 +1,219 @@
+---
+import { Image } from 'astro:assets'
+import SiteHead from '@/components/SiteHead.astro'
+import DownloadLinks from '@/components/DownloadLinks.astro'
+import { siteStoreURLs } from '@/lib/campaign-links.mjs'
+import appIcon from '@/assets/dee/app-icon.png'
+import '@/styles/dee.css'
+import '@/styles/solo-workout.css'
+import '@/styles/round-timer.css'
+
+const { appStoreURL, googlePlayURL } = siteStoreURLs('site_round_timer', 'round_timer')
+
+const faqs = [
+  {
+    question: 'How long is a round in Muay Thai?',
+    answer: 'In professional Muay Thai a round lasts three minutes. Amateur and youth rules vary by event, so rounds are often shorter, such as two minutes. Check the rules of the event you are entering.',
+  },
+  {
+    question: 'How long is the rest between rounds?',
+    answer: 'Professional fights use two minutes of rest. Amateur bouts and training sessions often use one minute, which keeps the pressure on while you recover enough to stay sharp.',
+  },
+  {
+    question: 'Will the timer keep my screen awake?',
+    answer: 'Where your browser supports it, the timer asks your device to keep the screen on while it runs. Keep the page open and your volume up so you can hear the bell and the calls.',
+  },
+  {
+    question: 'Is the round timer free?',
+    answer: 'Yes. It is free to use in your browser, with no account and no download.',
+  },
+  {
+    question: 'How is Dee different from this timer?',
+    answer: 'This page keeps time. Dee also calls your drills, builds plans around your level, schedule and equipment, and speaks every round and rest out loud.',
+  },
+]
+
+const origin = 'https://dee.training/'
+const pageURL = `${origin}muay-thai-round-timer/`
+const organization = {
+  '@type': 'Organization',
+  '@id': `${origin}#organization`,
+  name: 'Dee',
+  url: origin,
+  logo: `${origin}icon-192.png`,
+}
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Muay Thai round timer',
+    url: pageURL,
+    applicationCategory: 'SportsApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript. Sound and spoken calls need a browser with Web Audio and speech synthesis.',
+    inLanguage: 'en-GB',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+    publisher: organization,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  },
+]
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <SiteHead
+      exactTitle="Muay Thai Round Timer: Free, Bell and Spoken Calls | Dee"
+      description="A free Muay Thai round timer with a bell, a 10-second warning and optional spoken calls. Presets for pro, amateur and bag work, or set your own rounds."
+      canonical="/muay-thai-round-timer/"
+      extraJsonLd={structuredData}
+    />
+    <link rel="preload" href="/fonts/barlow-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-condensed-black.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="solo-page timer-page">
+    <a class="skip-link" href="#main">Skip to timer</a>
+    <header class="guide-header" data-download-header>
+      <div class="guide-header__inner">
+        <a class="guide-brand" href="/" aria-label="Dee home">
+          <Image src={appIcon} alt="" width={42} height={42} loading="eager" />
+          <span>DEE</span>
+        </a>
+        <nav aria-label="Page navigation">
+          <a href="#guide">Round guide</a>
+          <a href="/solo-muay-thai-workout/">Solo workout</a>
+        </nav>
+        <DownloadLinks appStoreURL={appStoreURL} googlePlayURL={googlePlayURL} />
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="guide-hero timer-hero" aria-labelledby="timer-title">
+        <div class="guide-shell timer-hero__inner">
+          <p class="guide-kicker"><span class="guide-kicker__line"></span> Free tool / no sign-up</p>
+          <h1 id="timer-title">Muay Thai <em>round timer.</em></h1>
+          <p class="guide-hero__intro">Pick a format, press start and train. A bell opens and closes each round, a knock warns you at ten seconds, and optional spoken calls keep your eyes off the screen.</p>
+
+          <div class="timer" id="timer" data-phase="ready">
+            <div class="timer__presets" role="group" aria-label="Round format presets">
+              <button type="button" class="timer__preset" data-preset="5,180,120" aria-pressed="false">Pro fight<small>5 x 3:00, 2:00 rest</small></button>
+              <button type="button" class="timer__preset" data-preset="3,180,60" aria-pressed="false">Amateur<small>3 x 3:00, 1:00 rest</small></button>
+              <button type="button" class="timer__preset" data-preset="6,180,60" aria-pressed="false">Bag work<small>6 x 3:00, 1:00 rest</small></button>
+            </div>
+
+            <div class="timer__display">
+              <p class="timer__round" id="timer-round">Ready</p>
+              <p class="timer__digits" id="timer-digits" aria-hidden="true">3:00</p>
+              <p class="timer__phase" id="timer-phase">Round 1 of 5</p>
+              <div class="timer__bar" aria-hidden="true"><span id="timer-bar"></span></div>
+              <button type="button" class="timer__digits-label" id="timer-read" aria-label="Read the time remaining">Read time</button>
+            </div>
+
+            <div class="timer__actions">
+              <button type="button" class="timer__button timer__button--primary" id="timer-start">Start</button>
+              <button type="button" class="timer__button" id="timer-reset">Reset</button>
+            </div>
+
+            <fieldset class="timer__settings" id="timer-settings">
+              <legend>Custom rounds</legend>
+              <label>Rounds<input type="number" id="timer-rounds" inputmode="numeric" min="1" max="20" step="1" value="5" /></label>
+              <label>Round (minutes)<input type="number" id="timer-length" inputmode="decimal" min="0.5" max="10" step="0.5" value="3" /></label>
+              <label>Rest (minutes)<input type="number" id="timer-rest" inputmode="decimal" min="0" max="5" step="0.5" value="2" /></label>
+            </fieldset>
+
+            <div class="timer__options" role="group" aria-label="Timer options">
+              <label><input type="checkbox" id="timer-sound" checked /> Bell and warning</label>
+              <label id="timer-voice-label" hidden><input type="checkbox" id="timer-voice" /> Spoken calls</label>
+              <label id="timer-wake-label" hidden><input type="checkbox" id="timer-wake" checked /> Keep screen on</label>
+            </div>
+            <p class="timer__summary" id="timer-summary">Total: 25:00 with a 5 second get-ready.</p>
+            <p class="timer__status" id="timer-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="guide" class="timer-copy guide-shell" aria-labelledby="length-title">
+        <h2 id="length-title">How long is a Muay Thai round?</h2>
+        <p>Professional Muay Thai fights are five rounds of three minutes, with two minutes of rest between rounds. That 5 x 3:00 pattern is the reference point for most gyms, and it is the first preset above.</p>
+        <p>Amateur formats vary by event, age group and ruleset. You will often see three rounds of three minutes or three rounds of two minutes, with about a minute of rest. If you are preparing for a specific bout, check its rules and set the custom fields to match.</p>
+
+        <h2>Which preset should you use?</h2>
+        <ul>
+          <li><strong>Pro fight.</strong> Five rounds of three minutes with two minutes of rest. Use it when you want to rehearse the full fight shape, including the pacing of the later rounds.</li>
+          <li><strong>Amateur.</strong> Three rounds of three minutes with one minute of rest. A compact session that still feels like a bout.</li>
+          <li><strong>Bag work.</strong> Six rounds of three minutes with a one-minute rest. Enough volume for a proper bag session without the long breaks of a fight.</li>
+        </ul>
+        <p>None of these is a rule for your own training. If three minutes is too long today, shorten the round and keep the rest honest.</p>
+
+        <h2>Using rounds for solo shadowboxing</h2>
+        <p>Shadowboxing is the easiest place to practise round discipline because nothing else is in the way. Treat each round as one task: one focus, three minutes. Round one might be footwork and guard. Round two adds one combination. Round three adds a kick or teep you have already learned.</p>
+        <p>Let the bell decide when you stop. The habit of starting on time and finishing on time is worth building on its own, and the rest period is where you reset your stance, breathe and decide what the next round is for. If you want ideas, our <a href="/solo-muay-thai-workout/">20-minute solo Muay Thai workout</a> gives you a full session to follow.</p>
+
+        <h2>Using rounds on the heavy bag</h2>
+        <p>Bag rounds reward pace you can repeat. Start the first round at around two thirds of your effort, then look for one clear change in later rounds, such as more kicks, a harder final thirty seconds or cleaner resets after each combination. The ten-second knock is a useful cue to finish the round on technique rather than a flurry.</p>
+        <p>Wrap your hands and wear gloves as your coach advises, and stop if something hurts. A timer cannot tell you when your form has gone, so shorten the round when it has.</p>
+
+        <h2>A simple 20-minute round plan</h2>
+        <p>Set rounds to 4, round length to 3 minutes and rest to 1 minute, then follow this order.</p>
+        <ol>
+          <li><strong>Warm-up, 3 minutes, before you start the timer.</strong> Easy stepping, shoulder and hip movement, then light jabs and crosses.</li>
+          <li><strong>Round 1.</strong> Footwork and guard. Move in every direction and return your hands to guard each time.</li>
+          <li><strong>Round 2.</strong> Build one combination. Jab and cross, then reset your feet before you repeat.</li>
+          <li><strong>Round 3.</strong> Add one Muay Thai tool you have learned, such as a teep or a rear kick, and keep it smooth.</li>
+          <li><strong>Round 4.</strong> Put it together. Link your best combination with a step or an angle, finishing at an easy pace.</li>
+          <li><strong>Cool-down, 2 minutes, after the final bell.</strong> Walk, breathe, and note which combination felt most balanced.</li>
+        </ol>
+        <p>That is three minutes of warm-up, four rounds, three one-minute rests and two minutes of cool-down: twenty minutes in total.</p>
+
+        <h2>Getting more from any round timer</h2>
+        <p>Keep the screen visible but do not stare at it. Turn on the spoken calls and the bell, then let your ears do the work. Write down the format you used and one thing you want to improve, so the next session has a purpose. Train within your limits, and talk to a coach before adding anything new.</p>
+      </section>
+
+      <section class="timer-faq guide-shell" aria-labelledby="faq-title">
+        <h2 id="faq-title">Round timer questions</h2>
+        {faqs.map(({ question, answer }) => (
+          <details>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </section>
+
+      <section id="with-dee" class="guide-app" aria-labelledby="dee-title">
+        <div class="guide-shell guide-app__grid">
+          <div class="guide-app__copy">
+            <p class="guide-kicker">Beyond the timer</p>
+            <h2 id="dee-title">Want every round coached?</h2>
+            <p>Dee calls your drills, rounds and rest out loud.</p>
+            <p>Three starter weeks are free forever, with spoken cues for every drill, round and rest, bells and haptics. Workouts play offline.</p>
+            <div class="guide-store-links">
+              <a href={appStoreURL} aria-label="Get Dee on the App Store" rel="noopener noreferrer"><img src="/badges/app-store.svg" alt="Download on the App Store" width="144" height="48" /></a>
+              <a href={googlePlayURL} aria-label="Get Dee on Google Play" rel="noopener noreferrer"><img src="/badges/google-play.svg" alt="Get it on Google Play" width="162" height="48" /></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="guide-footer">
+      <div class="guide-shell guide-footer__inner">
+        <p><strong>DEE</strong> · Muay Thai Coach</p>
+        <p>Dee is for general sport and fitness. Train within your limits.</p>
+        <nav aria-label="Footer"><a href="/">Home</a><a href="/solo-muay-thai-workout/">Solo workout</a><a href="/privacy/">Privacy</a><a href="/support/">Support</a></nav>
+      </div>
+    </footer>
+
+    <script>
+      import '@/scripts/round-timer'
+    </script>
+  </body>
+</html>

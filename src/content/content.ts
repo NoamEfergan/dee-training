@@ -130,8 +130,8 @@ export const deeContent: Record<DeeLocale, DeeContent> = {
     direction: 'ltr',
     nativeName: 'English',
     seo: {
-      title: 'Dee: Muay Thai Coach | Your training companion',
-      description: 'Muay Thai training plans and a spoken round timer for iOS and Android. Train around your goals, level, schedule and equipment.',
+      title: 'Muay Thai Workout App and Round Timer | Dee',
+      description: 'Muay Thai workouts, called out loud. Free starter weeks, a spoken round timer and personal plans with Dee Pro. For iPhone and Android.',
     },
     nav: { plan: 'Your plan', rounds: 'Every round', privacy: 'Private', faq: 'FAQ' },
     a11y: { skip: 'Skip to content', home: 'Dee home', navigation: 'On this page', language: 'Choose language', essentials: 'Dee essentials', legal: 'Legal', timeRemaining: '1 minute 18 seconds remaining' },
@@ -139,7 +139,7 @@ export const deeContent: Record<DeeLocale, DeeContent> = {
     googlePlayCTA: 'Get Dee on Google Play',
     hero: {
       eyebrow: 'Muay Thai practice between classes',
-      title: 'Your next solo Muay Thai session, ready when you are.',
+      title: 'Muay Thai workouts, called out loud.',
       body: 'Make time between classes count. Plan a session around your time and equipment, then follow spoken drill and round cues. For bag work or space to shadowbox.',
       explore: 'Explore Dee',
       previewLabel: 'Dee onboarding preview',

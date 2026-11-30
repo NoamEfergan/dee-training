@@ -7,14 +7,16 @@ const appleProductPageId = 'a8cbf41a-f2c2-4620-9142-4be86d24d96b'
  * Give each first-party campaign link its own App Store token and Play install
  * referrer. Play expects the UTM string inside a single encoded referrer value.
  *
- * @param {{token: string, source: string, medium: string, campaign: string, content?: string}} attribution
+ * @param {{token: string, source: string, medium: string, campaign: string, content?: string, plain?: boolean}} attribution
  */
 export function campaignStoreURLs(attribution) {
   const appStore = new URL(appStoreBase)
   appStore.searchParams.set('pt', appleProviderToken)
   appStore.searchParams.set('ct', attribution.token)
-  appStore.searchParams.set('mt', '8')
-  appStore.searchParams.set('ppid', appleProductPageId)
+  if (!attribution.plain) {
+    appStore.searchParams.set('mt', '8')
+    appStore.searchParams.set('ppid', appleProductPageId)
+  }
 
   const playReferrer = new URLSearchParams({
     utm_source: attribution.source,
@@ -27,4 +29,15 @@ export function campaignStoreURLs(attribution) {
   googlePlay.searchParams.set('referrer', playReferrer.toString())
 
   return {appStoreURL: appStore.toString(), googlePlayURL: googlePlay.toString()}
+}
+
+/**
+ * Organic site links (home, header, tools) carry only the provider token and
+ * campaign token, with no custom product page.
+ *
+ * @param {string} token App Store campaign token, for example `site_home_en`
+ * @param {string} campaign Play utm_campaign, for example `home_en`
+ */
+export function siteStoreURLs(token, campaign) {
+  return campaignStoreURLs({token, source: 'dee_training', medium: 'organic_web', campaign, plain: true})
 }

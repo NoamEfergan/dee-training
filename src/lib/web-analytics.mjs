@@ -2,7 +2,7 @@
 // Creator follower pages from the `creators` map in src/pages/get/[campaign].astro.
 // scripts/check-web-analytics.mjs fails when the two lists differ.
 export const creatorSlugs = ['nikita', 'liam', 'tiernan', 'sami', 'aidan', 'neks', 'zoee', 'franck', 'gregg', 'kevin', 'alberto', 'josecarlos'];
-export const pages = new Set([...creatorSlugs.map(slug => `/get/${slug}/`), '/', '/practice/', '/solo-muay-thai-workout/', '/get/meta_guess/', '/get/meta_between/', '/get/meta_heard/', '/get/meta_audio_round_v1/', '/es/', '/fr/', '/de/', '/nl/', '/pt-br/', '/he/', '/try/', '/privacy/', '/terms/', '/support/', '/press/', '/press/duo/', '/press/reaction-rounds/', '/PrivacyPolicy/', '/TermsAndConditions/']);
+export const pages = new Set([...creatorSlugs.map(slug => `/get/${slug}/`), '/', '/practice/', '/solo-muay-thai-workout/', '/muay-thai-round-timer/', '/get/meta_guess/', '/get/meta_between/', '/get/meta_heard/', '/get/meta_audio_round_v1/', '/es/', '/fr/', '/de/', '/nl/', '/pt-br/', '/he/', '/try/', '/privacy/', '/terms/', '/support/', '/press/', '/press/duo/', '/press/reaction-rounds/', '/PrivacyPolicy/', '/TermsAndConditions/']);
 export function pageContext(href) {
   const url = new URL(href);
   if (url.hostname !== 'dee.training') return null;
@@ -10,7 +10,7 @@ export function pageContext(href) {
   if (!pages.has(pathname)) return null;
   const slug = pathname.startsWith('/get/') ? pathname.split('/')[2] : null;
   // Creator pages use the same creator_<slug> token as their store links.
-  const campaign = slug ? (creatorSlugs.includes(slug) ? `creator_${slug}` : slug) : pathname === '/solo-muay-thai-workout/' ? 'solo_muay_thai_workout' : 'none';
+  const campaign = slug ? (creatorSlugs.includes(slug) ? `creator_${slug}` : slug) : pathname === '/solo-muay-thai-workout/' ? 'solo_muay_thai_workout' : pathname === '/muay-thai-round-timer/' ? 'round_timer' : 'none';
   return { hostname: 'dee.training', pathname, url: `https://dee.training${pathname}`, campaign, qa: url.searchParams.get('qa') === 'growth' };
 }
 export function storeDestination(href) {
@@ -39,6 +39,11 @@ export function startAnalytics({apiKey, window: win = window, document: doc = do
     }).catch(() => {}); // Navigation remains available when reporting is blocked.
   };
   emit('page_view');
+  // Page scripts report their own events with `document.dispatchEvent(new CustomEvent('dee:track', {detail: {name}}))`.
+  doc.addEventListener('dee:track', event => {
+    const name = event.detail?.name;
+    if (name === 'Dee.Web.TimerStarted') emit(name);
+  });
   doc.addEventListener('click', event => {
     if (!(event.target instanceof win.Element)) return;
     const anchor = event.target.closest('a[href]');
