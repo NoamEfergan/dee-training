@@ -11,24 +11,49 @@ const { content } = Astro.props
 const canonical = new URL(deePath(content.locale), Astro.site)
 const localeAlternates = [
   ...deeLocales.map((locale) => ({
-    lang: deeContent[locale].htmlLang,
+    lang: locale === 'en' ? 'en' : deeContent[locale].htmlLang,
     href: new URL(deePath(locale), Astro.site),
   })),
   { lang: 'x-default', href: new URL('/', Astro.site) },
 ]
 
-const softwareApplicationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Dee: Muay Thai Coach',
-  applicationCategory: 'HealthApplication',
-  operatingSystem: 'iOS; iPadOS; Android',
-  description: content.seo.description,
-  url: canonical.toString(),
-  installUrl: [deeAvailability.appStoreURL, deeAvailability.googlePlayURL],
-  image: new URL('/social-card-2026-11.png', Astro.site).toString(),
-  availableLanguage: deeLocales.map((locale) => deeContent[locale].htmlLang),
+const origin = new URL('/', Astro.site).toString()
+const organization = {
+  '@type': 'Organization',
+  '@id': `${origin}#organization`,
+  name: 'Dee',
+  url: origin,
+  logo: new URL('/icon-192.png', Astro.site).toString(),
 }
+const screenshots = ['iphone-round-en.png', 'iphone-plan.png', 'android-round.png'].map((file) => new URL(`/press/screenshots/${file}`, Astro.site).toString())
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MobileApplication',
+    name: 'Dee: Muay Thai Coach',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'iOS, Android',
+    description: content.seo.description,
+    url: canonical.toString(),
+    installUrl: [deeAvailability.appStoreURL, deeAvailability.googlePlayURL],
+    image: new URL('/social-card-2026-11.png', Astro.site).toString(),
+    screenshot: screenshots,
+    availableLanguage: [...deeLocales.map((locale) => deeContent[locale].htmlLang), 'ja', 'th'],
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+    publisher: organization,
+  },
+  { '@context': 'https://schema.org', ...organization },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${origin}#website`,
+    name: 'Dee: Muay Thai Coach',
+    url: origin,
+    inLanguage: 'en-GB',
+    publisher: { '@id': `${origin}#organization` },
+  },
+]
 ---
 
 <!doctype html>
@@ -41,7 +66,7 @@ const softwareApplicationSchema = {
       canonical={canonical}
       locale={content.htmlLang}
       localeAlternates={localeAlternates}
-      extraJsonLd={softwareApplicationSchema}
+      extraJsonLd={structuredData}
     />
     <link rel="preload" href="/fonts/barlow-regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/barlow-condensed-black.woff2" as="font" type="font/woff2" crossorigin />

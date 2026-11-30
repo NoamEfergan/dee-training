@@ -516,3 +516,5 @@
 @media (prefers-reduced-motion: reduce) {
   .guide-button { transition: none; }
 }
+
+.guide-app__copy p a { color: #8fe3eb; }

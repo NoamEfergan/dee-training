@@ -20,13 +20,29 @@ for (const path of pages) {
 }
 for (const locale of ['', 'es', 'fr', 'de', 'nl', 'pt-br', 'he']) {
   const html = readFileSync(join(root, locale, 'index.html'), 'utf8')
-  assert.equal((html.match(/href="https:\/\/play.google.com\/store\/apps\/details\?id=dev.nowham.dee"/g) || []).length, 3)
-  assert.equal((html.match(/href="https:\/\/apps.apple.com\/app\/id6788483296"/g) || []).length, 3)
+  const slug = locale || 'en'
+  const token = slug.replaceAll('-', '_')
+  const tagged = (base, pattern) => [...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => href.replaceAll('&amp;', '&')).filter(href => href.startsWith(base) && pattern.test(href))
+  assert.equal(tagged('https://play.google.com/store/apps/details?id=dev.nowham.dee', new RegExp(`referrer=utm_source%3Ddee_training%26utm_medium%3Dorganic_web%26utm_campaign%3Dhome_${token}$`)).length, 2, `${locale}: home Play links`)
+  assert.equal(tagged('https://apps.apple.com/app/id6788483296', new RegExp(`^[^?]+\\?pt=125910193&ct=site_home_${token}$`)).length, 2, `${locale}: home App Store links`)
+  assert.equal(tagged('https://play.google.com/store/apps/details?id=dev.nowham.dee', /utm_campaign%3Dheader$/).length, 1, `${locale}: header Play link`)
+  assert.equal(tagged('https://apps.apple.com/app/id6788483296', /ct=site_header$/).length, 1, `${locale}: header App Store link`)
+  assert(html.includes('<meta name="apple-itunes-app" content="app-id=6788483296"'), `${locale}: missing smart app banner`)
+  const hrefs = {en: '', es: 'es/', fr: 'fr/', de: 'de/', nl: 'nl/', 'pt-BR': 'pt-br/', 'he-IL': 'he/'}
+  for (const lang of ['en', 'es-ES', 'fr-FR', 'de-DE', 'nl-NL', 'pt-BR', 'he-IL', 'x-default']) {
+    const path = lang === 'en' || lang === 'x-default' ? '' : hrefs[lang.replace(/^(es|fr|de|nl)-.*/, '$1')] ?? hrefs[lang]
+    assert(html.includes(`hreflang="${lang}" href="https://dee.training/${path}"`), `${locale}: missing absolute hreflang ${lang}`)
+  }
   for (const key of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
     assert(new RegExp(key + ' content="[^"]*Android').test(html), `${locale}: ${key} missing Android`)
   }
-  const schema = JSON.parse(html.match(/type="application\/ld\+json">(.*?)<\/script>/s)[1])
+  const schemas = [...html.matchAll(/type="application\/ld\+json">(.*?)<\/script>/gs)].map(([, json]) => JSON.parse(json))
+  const schema = schemas.find(item => item['@type'] === 'MobileApplication')
   assert(schema.operatingSystem.includes('Android'))
   assert(schema.installUrl.includes(play))
+  assert(schema.availableLanguage.includes('ja') && schema.availableLanguage.includes('th'))
+  assert.equal(schema.offers.price, '0')
+  assert(!JSON.stringify(schemas).includes('aggregateRating'))
+  assert(schemas.some(item => item['@type'] === 'Organization') && schemas.some(item => item['@type'] === 'WebSite'))
 }
 console.log(`Passed: ${pages.length} pages, internal links and anchors, 7 locales, both stores and metadata.`)

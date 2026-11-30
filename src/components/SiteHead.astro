@@ -9,7 +9,12 @@ interface Props {
   localeAlternates?: Array<{ lang: string; href: string | URL }>
   extraJsonLd?: Record<string, unknown> | Array<Record<string, unknown>>
   robots?: string
+  smartBanner?: string | false
+  verification?: string
 }
+
+// Google Search Console token, empty until the property is verified.
+const googleSiteVerification = ''
 
 const {
   exactTitle,
@@ -20,6 +25,8 @@ const {
   localeAlternates = [],
   extraJsonLd,
   robots,
+  smartBanner = 'app-id=6788483296',
+  verification = googleSiteVerification,
 } = Astro.props
 
 const canonicalURL = new URL(canonicalOverride?.toString() ?? Astro.url.pathname, Astro.site)
@@ -41,6 +48,8 @@ const schemas = extraJsonLd ? (Array.isArray(extraJsonLd) ? extraJsonLd : [extra
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{exactTitle}</title>
 <meta name="description" content={description} />
+{smartBanner && !robots?.includes('noindex') && <meta name="apple-itunes-app" content={smartBanner} />}
+{verification && <meta name="google-site-verification" content={verification} />}
 {robots && <meta name="robots" content={robots} />}
 <link rel="canonical" href={formatURL(canonicalURL)} />
 <link rel="icon" href="/favicon.ico" sizes="any" />

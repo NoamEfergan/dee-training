@@ -22,7 +22,7 @@ const mailto = `mailto:${coachesEmail}?subject=${encodeURIComponent(copy.mailSub
 const canonical = new URL(coachesPath(site.routeSlug), Astro.site)
 const localeAlternates = [
   ...deeLocales.map((code) => ({
-    lang: deeContent[code].htmlLang,
+    lang: code === 'en' ? 'en' : deeContent[code].htmlLang,
     href: new URL(coachesPath(deeContent[code].routeSlug), Astro.site),
   })),
   { lang: 'x-default', href: new URL('/coaches/', Astro.site) },
